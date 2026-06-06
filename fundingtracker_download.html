@@ -1,0 +1,486 @@
+
+<div style="padding:2rem 0;max-width:520px;margin:auto">
+  <h2 style="font-family:Georgia,serif;font-size:20px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">FundingTracker — index.html</h2>
+  <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:20px;line-height:1.6">All pending fixes applied: <code>listingUrl</code> field, admin-only Notion buttons, Sources tab gated to admins.</p>
+  <button onclick="downloadFile()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:#2a5f4a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:sans-serif">
+    <i class="ti ti-download" aria-hidden="true"></i> Download index.html
+  </button>
+  <p style="margin-top:12px;font-size:12px;color:var(--color-text-secondary)">Or click Copy to paste into a file manually.</p>
+  <button onclick="copyFile()" id="copy-btn" style="margin-top:4px;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:transparent;border:1px solid var(--color-border-secondary);border-radius:7px;font-size:13px;color:var(--color-text-secondary);cursor:pointer;font-family:sans-serif">
+    <i class="ti ti-copy" aria-hidden="true"></i> Copy to clipboard
+  </button>
+  <div id="status" style="margin-top:12px;font-size:12px;color:#2a5f4a;display:none">✓ Done!</div>
+</div>
+
+<script>
+var HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FundingTracker \u2014 ResoFindev</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0f0e0b;--paper:#faf8f3;--cream:#f2eed8;--moss:#2a5f4a;--moss-light:#e8f2ee;--moss-mid:#3d8a68;--gold:#c9921a;--gold-light:#fdf4dc;--rust:#b84030;--rust-light:#fcecea;--slate:#4a5568;--border:#e0dace;--r:10px;}
+body{font-family:'Outfit',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.6;overflow-x:hidden}
+.page{display:none;min-height:100vh;flex-direction:column}
+.page.active{display:flex;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#home-page{background:var(--ink);color:var(--paper)}
+.home-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 36px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.home-logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-gem{width:30px;height:30px;background:var(--moss);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-gem svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2}
+.logo-name{font-family:'Playfair Display',serif;font-size:17px;letter-spacing:-.3px}
+.home-nav-links{display:flex;gap:8px}
+.nav-btn{background:transparent;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:7px 15px;font-size:13px;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .2s}
+.nav-btn:hover{color:#fff;border-color:rgba(255,255,255,.35)}
+.nav-btn.primary{background:var(--moss);color:#fff;border-color:var(--moss)}
+.nav-btn.primary:hover{background:var(--moss-mid)}
+.home-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 40px 48px;position:relative;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.hero-orb{position:absolute;width:400px;height:400px;border-radius:50%;pointer-events:none}
+.hero-orb.a{top:-120px;left:-120px;background:radial-gradient(circle,rgba(42,95,74,.22) 0%,transparent 70%)}
+.hero-orb.b{bottom:-160px;right:-100px;background:radial-gradient(circle,rgba(201,146,26,.11) 0%,transparent 70%)}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(42,95,74,.2);border:1px solid rgba(42,95,74,.4);color:#7ecfab;border-radius:20px;padding:5px 14px;font-size:12px;font-weight:500;margin-bottom:22px;letter-spacing:.3px;position:relative;z-index:1}
+.hero-tag .dot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.8)}}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(34px,5vw,58px);line-height:1.1;letter-spacing:-.5px;max-width:660px;margin-bottom:18px;position:relative;z-index:1}
+.hero-title em{font-style:italic;color:#7ecfab}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.5);max-width:460px;margin-bottom:36px;line-height:1.7;position:relative;z-index:1}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;position:relative;z-index:1}
+.cta-primary{background:var(--moss);color:#fff;border:none;border-radius:9px;padding:12px 26px;font-size:14px;font-weight:500;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .2s}
+.cta-primary:hover{background:var(--moss-mid);transform:translateY(-1px)}
+.cta-secondary{background:transparent;color:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:12px 26px;font-size:14px;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .2s}
+.cta-secondary:hover{border-color:rgba(255,255,255,.4);color:#fff}
+.hero-stats{display:flex;gap:40px;margin-top:52px;padding-top:36px;border-top:1px solid rgba(255,255,255,.08);position:relative;z-index:1}
+.stat-item{text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:26px;color:#fff;display:block}
+.stat-label{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:.4px;text-transform:uppercase;margin-top:2px}
+.home-features{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06);border-top:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.feature-card{background:var(--ink);padding:28px 24px}
+.feature-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:18px}
+.feature-title{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:7px;color:#fff}
+.feature-desc{font-size:12px;color:rgba(255,255,255,.4);line-height:1.65}
+#auth-page{background:var(--paper)}
+.auth-top-bar{background:var(--ink);padding:14px 28px;display:flex;align-items:center;gap:10px;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.07)}
+.auth-home-link{margin-left:auto;color:rgba(255,255,255,.45);font-size:12px;cursor:pointer;background:none;border:none;font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:4px;transition:color .2s}
+.auth-home-link:hover{color:rgba(255,255,255,.8)}
+.auth-body{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.auth-box{width:100%;max-width:380px}
+.auth-tabs{display:flex;background:var(--cream);border-radius:9px;padding:4px;margin-bottom:26px}
+.auth-tab{flex:1;padding:9px;border:none;background:transparent;font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border-radius:7px;color:var(--slate);transition:all .2s}
+.auth-tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.auth-title{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:5px}
+.auth-sub{font-size:13px;color:var(--slate);margin-bottom:22px}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--slate);margin-bottom:5px;letter-spacing:.3px;text-transform:uppercase}
+.form-input{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:8px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--ink);background:#fff;transition:border-color .2s;outline:none}
+.form-input:focus{border-color:var(--moss-mid)}
+.form-submit{width:100%;background:var(--moss);color:#fff;border:none;border-radius:8px;padding:12px;font-size:14px;font-weight:500;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .2s;margin-top:6px}
+.form-submit:hover{background:var(--moss-mid)}
+.form-divider{text-align:center;font-size:12px;color:var(--slate);margin:14px 0;position:relative}
+.form-divider::before,.form-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+.form-divider::before{left:0}.form-divider::after{right:0}
+.demo-btn{width:100%;background:var(--cream);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:14px;font-family:'Outfit',sans-serif;cursor:pointer;transition:background .2s}
+.demo-btn:hover{background:var(--border)}
+.auth-error{background:var(--rust-light);border:1px solid #f5b4ae;border-radius:7px;padding:10px 13px;font-size:13px;color:var(--rust);margin-bottom:12px;display:none}
+.auth-error.show{display:block}
+#app-page{background:var(--paper)}
+.app-header{background:var(--ink);padding:0 24px;display:flex;align-items:center;gap:10px;height:54px;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:100;flex-shrink:0}
+.app-logo{display:flex;align-items:center;gap:8px;cursor:pointer;margin-right:4px}
+.app-logo-name{color:#fff;font-family:'Playfair Display',serif;font-size:15px;transition:color .2s}
+.app-logo:hover .app-logo-name{color:rgba(255,255,255,.7)}
+.app-nav{display:flex;gap:2px;flex:1}
+.app-nav-btn{background:transparent;color:rgba(255,255,255,.5);border:none;padding:7px 12px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border-radius:7px;transition:all .2s;display:flex;align-items:center;gap:5px}
+.app-nav-btn:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.06)}
+.app-nav-btn.active{color:#fff;background:rgba(255,255,255,.1)}
+.app-nav-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.app-header-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.home-icon-btn{background:transparent;color:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:5px 10px;font-size:12px;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:4px}
+.home-icon-btn:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.home-icon-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.user-pill{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:4px 11px 4px 5px}
+.user-avatar{width:24px;height:24px;border-radius:50%;background:var(--moss);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#fff}
+.user-name{font-size:12px;color:rgba(255,255,255,.65)}
+.logout-btn{background:transparent;color:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:5px 10px;font-size:12px;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .2s}
+.logout-btn:hover{color:rgba(255,255,255,.75);border-color:rgba(255,255,255,.22)}
+.view-panel{display:none;padding:24px;flex:1}
+.view-panel.active{display:block}
+.dash-header{margin-bottom:20px}
+.dash-header h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:3px;letter-spacing:-.3px}
+.dash-header p{font-size:13px;color:var(--slate)}
+.dash-stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.dash-stat{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden}
+.dash-stat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.dash-stat.s-green::after{background:#22c55e}
+.dash-stat.s-rust::after{background:var(--rust)}
+.dash-stat.s-gold::after{background:var(--gold)}
+.dash-stat-label{font-size:11px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.dash-stat-value{font-family:'Playfair Display',serif;font-size:32px;letter-spacing:-.5px;line-height:1;margin-bottom:4px}
+.dash-stat.s-green .dash-stat-value{color:var(--moss)}
+.dash-stat.s-rust .dash-stat-value{color:var(--rust)}
+.dash-stat.s-gold .dash-stat-value{color:var(--gold)}
+.dash-stat-sub{font-size:11px;color:var(--slate)}
+.dash-empty{text-align:center;padding:60px 24px;background:#fff;border:1px solid var(--border);border-radius:var(--r)}
+.dash-empty-icon{font-size:40px;margin-bottom:16px;opacity:.35}
+.dash-empty h3{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:8px}
+.dash-empty p{font-size:13px;color:var(--slate);margin-bottom:22px;max-width:360px;margin-left:auto;margin-right:auto;line-height:1.7}
+.dash-empty-actions{display:flex;gap:10px;justify-content:center}
+.dash-cols{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+.dash-section{margin-bottom:24px}
+.dash-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.dash-section-title{font-family:'Playfair Display',serif;font-size:16px}
+.dash-section-count{font-size:11px;color:var(--slate);background:var(--cream);border-radius:10px;padding:2px 9px;font-weight:600}
+.see-more-btn{font-size:12px;color:var(--moss);background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:500}
+.tracked-opps-grid{display:flex;flex-direction:column;gap:8px}
+.tracked-opp-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;display:flex;align-items:flex-start;gap:12px;position:relative;overflow:hidden;transition:border-color .15s}
+.tracked-opp-card:hover{border-color:#b8d8cc}
+.tracked-opp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.tracked-opp-card.status-Open::before{background:#22c55e}
+.tracked-opp-card.status-Closing-Soon::before{background:var(--rust)}
+.tracked-opp-card.status-Upcoming::before{background:#3b82f6}
+.tracked-opp-card.status-Closed::before{background:var(--border)}
+.toc-body{flex:1;min-width:0}
+.toc-title{font-weight:500;font-size:13px;color:var(--moss);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;cursor:pointer}
+.toc-title:hover{text-decoration:underline}
+.toc-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toc-meta-item{font-size:11px;color:var(--slate);display:flex;align-items:center;gap:3px}
+.toc-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.tracked-sponsors-grid{display:flex;flex-direction:column;gap:8px}
+.tracked-sponsor-chip{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:10px;transition:border-color .15s}
+.tracked-sponsor-chip:hover{border-color:#b8d8cc}
+.sponsor-avatar{width:30px;height:30px;border-radius:6px;background:var(--moss-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--moss);flex-shrink:0}
+.sponsor-chip-body{flex:1;min-width:0}
+.sponsor-chip-name{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sponsor-chip-type{font-size:11px;color:var(--slate)}
+.badge{display:inline-flex;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-green{background:#dcfce7;color:#166534}.badge-red{background:#fee2e2;color:#991b1b}
+.badge-blue{background:#dbeafe;color:#1e40af}.badge-gray{background:#f1f5f9;color:#475569}.badge-gold{background:#fef3c7;color:#92400e}
+.tag-list{display:flex;gap:4px;flex-wrap:wrap}
+.tag{display:inline-flex;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:500}
+.tag-moss{background:var(--moss-light);color:var(--moss)}.tag-blue{background:#eff6ff;color:#1d4ed8}
+.track-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;font-size:12px;font-weight:500;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .2s;white-space:nowrap;border:1.5px solid var(--border);background:#fff;color:var(--slate)}
+.track-btn:hover{border-color:var(--moss-mid);color:var(--moss);background:var(--moss-light)}
+.track-btn.tracked{background:var(--moss-light);border-color:var(--moss-mid);color:var(--moss)}
+.track-btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5}
+.track-btn.tracked svg{fill:var(--moss);stroke:var(--moss)}
+.untrack-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:500;font-family:'Outfit',sans-serif;cursor:pointer;transition:all .2s;border:1px solid #fca5a5;background:var(--rust-light);color:var(--rust)}
+.untrack-btn:hover{background:#fee2e2}
+.untrack-btn svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.panel-title{font-family:'Playfair Display',serif;font-size:22px}
+.panel-meta{font-size:13px;color:var(--slate);margin-top:2px}
+.search-row{display:flex;gap:10px;margin-bottom:16px}
+.search-field{flex:1;position:relative}
+.search-field svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:13px;height:13px;stroke:var(--slate);fill:none;stroke-width:2;pointer-events:none}
+.search-field input{width:100%;padding:9px 11px 9px 32px;border:1.5px solid var(--border);border-radius:8px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink);background:#fff;outline:none;transition:border-color .2s}
+.search-field input:focus{border-color:var(--moss-mid)}
+.filter-select{padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink);background:#fff;outline:none;cursor:pointer}
+.opps-grid{display:flex;flex-direction:column;gap:10px}
+.opp-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden;transition:border-color .15s,transform .1s}
+.opp-card:hover{border-color:#b8d8cc;transform:translateY(-1px)}
+.opp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.opp-card.s-Open::before{background:#22c55e}
+.opp-card.s-Closing-Soon::before{background:var(--rust)}
+.opp-card.s-Upcoming::before{background:#3b82f6}
+.opp-card.s-Closed::before{background:var(--border)}
+.opp-card-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.opp-card-title{font-weight:500;font-size:14px;flex:1;line-height:1.4;cursor:pointer;color:var(--moss)}
+.opp-card-title:hover{text-decoration:underline}
+.opp-card-meta{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.opp-meta-item{font-size:12px;color:var(--slate);display:flex;align-items:center;gap:4px}
+.opp-meta-item svg{width:12px;height:12px;stroke:var(--slate);fill:none;stroke-width:2}
+.opp-card-footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f0ece0;padding-top:10px;margin-top:4px}
+.opp-sponsor-label{font-size:12px;color:var(--slate);display:flex;align-items:center;gap:4px}
+.sponsors-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.sponsor-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;transition:border-color .15s}
+.sponsor-card:hover{border-color:#b8d8cc}
+.sponsor-card-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sponsor-avatar-lg{width:40px;height:40px;border-radius:8px;background:var(--moss-light);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--moss);flex-shrink:0}
+.sponsor-card-name{font-weight:600;font-size:14px;margin-bottom:2px}
+.sponsor-card-type{font-size:11px;color:var(--slate)}
+.sponsor-card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.sponsor-card-footer{display:flex;align-items:center;justify-content:space-between}
+.sponsor-site{font-size:11px;color:var(--moss);text-decoration:none}
+.sponsor-site:hover{text-decoration:underline}
+.data-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.data-table th{background:var(--cream);padding:10px 13px;text-align:left;font-size:11px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.data-table td{padding:12px 13px;border-bottom:1px solid #f0ece0;font-size:13px;vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:#faf8f2}
+.empty-state{text-align:center;padding:40px;color:var(--slate);font-size:13px;background:#fff;border:1px solid var(--border);border-radius:var(--r)}
+.detail-back{display:inline-flex;align-items:center;gap:6px;color:var(--slate);font-size:13px;font-weight:500;background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif;padding:0;margin-bottom:20px;transition:color .2s}
+.detail-back:hover{color:var(--ink)}
+.detail-back svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.detail-hero{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:28px 32px;margin-bottom:20px;position:relative;overflow:hidden}
+.detail-hero::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px}
+.detail-hero.s-Open::before{background:#22c55e}
+.detail-hero.s-Closing-Soon::before{background:var(--rust)}
+.detail-hero.s-Upcoming::before{background:#3b82f6}
+.detail-hero.s-Closed::before{background:var(--border)}
+.detail-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.detail-title{font-family:'Playfair Display',serif;font-size:22px;line-height:1.25;letter-spacing:-.3px;flex:1}
+.detail-actions{display:flex;gap:8px;flex-shrink:0;align-items:center;flex-wrap:wrap}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:20px}
+.detail-field{padding:14px 16px;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.detail-field:nth-child(3n){border-right:none}
+.detail-field:nth-last-child(-n+3){border-bottom:none}
+.detail-field-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin-bottom:5px}
+.detail-field-value{font-size:14px;font-weight:500;color:var(--ink)}
+.detail-body{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+.detail-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px 24px;margin-bottom:16px}
+.detail-card-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.detail-desc{font-size:14px;color:var(--ink);line-height:1.7}
+.detail-sponsor-block{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+.detail-sponsor-block:last-child{border-bottom:none;padding-bottom:0}
+.detail-sponsor-avatar{width:38px;height:38px;border-radius:8px;background:var(--moss-light);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--moss);flex-shrink:0}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;border-radius:9px;padding:11px 16px;font-size:13px;font-weight:500;z-index:9999;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--moss)}
+.toast.untrack{background:var(--rust)}
+@media(max-width:900px){.dash-cols{grid-template-columns:1fr}.detail-body{grid-template-columns:1fr}.detail-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.home-features{grid-template-columns:1fr}.dash-stats-row{grid-template-columns:1fr}.hero-stats{gap:24px}.home-nav{padding:14px 20px}.sponsors-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="page active" id="home-page">
+  <nav class="home-nav">
+    <div class="home-logo" id="btn-logo-home"><div class="logo-gem"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2" stroke-linecap="round"/></svg></div><span class="logo-name">FundingTracker</span></div>
+    <div class="home-nav-links"><button class="nav-btn" id="btn-signin">Sign in</button><button class="nav-btn primary" id="btn-getstarted">Get started</button></div>
+  </nav>
+  <div class="home-hero">
+    <div class="hero-grid"></div><div class="hero-orb a"></div><div class="hero-orb b"></div>
+    <div class="hero-tag"><span class="dot"></span>Track grants \xB7 Follow sponsors</div>
+    <h1 class="hero-title">Your personal funding <em>intelligence</em> hub</h1>
+    <p class="hero-sub">Follow the sponsors you care about, track the opportunities that match your mission, and never miss a deadline again.</p>
+    <div class="hero-cta"><button class="cta-primary" id="btn-hero-getstarted">Get started free \u2192</button><button class="cta-secondary" id="btn-hero-demo">View demo</button></div>
+    <div class="hero-stats"><div class="stat-item"><span class="stat-num">4</span><span class="stat-label">Opportunities</span></div><div class="stat-item"><span class="stat-num">5</span><span class="stat-label">Sponsors</span></div><div class="stat-item"><span class="stat-num">5</span><span class="stat-label">Sources</span></div></div>
+  </div>
+  <div class="home-features">
+    <div class="feature-card"><div class="feature-icon" style="background:rgba(42,95,74,.2)">\uD83D\uDCCC</div><div class="feature-title">Track opportunities</div><div class="feature-desc">Pin the grants and calls for proposals that matter to you. Your dashboard shows deadlines front and center.</div></div>
+    <div class="feature-card"><div class="feature-icon" style="background:rgba(201,146,26,.15)">\uD83C\uDFDB\uFE0F</div><div class="feature-title">Follow sponsors</div><div class="feature-desc">Subscribe to funding organizations and get a curated view of their active opportunities.</div></div>
+    <div class="feature-card"><div class="feature-icon" style="background:rgba(184,64,48,.15)">\uD83D\uDD14</div><div class="feature-title">Never miss a deadline</div><div class="feature-desc">Closing-soon indicators and deadline countdowns keep your tracked opportunities organized by urgency.</div></div>
+  </div>
+</div>
+<div class="page" id="auth-page">
+  <div class="auth-top-bar">
+    <div class="logo-gem" style="width:28px;height:28px"><svg viewBox="0 0 20 20" style="width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2" stroke-linecap="round"/></svg></div>
+    <span style="font-family:'Playfair Display',serif;color:#fff;font-size:16px">FundingTracker</span>
+    <button class="auth-home-link" id="btn-auth-home"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
+  </div>
+  <div class="auth-body"><div class="auth-box">
+    <div class="auth-tabs"><button class="auth-tab active" id="tab-login">Sign in</button><button class="auth-tab" id="tab-register">Create account</button></div>
+    <div id="auth-error" class="auth-error"></div>
+    <div id="form-login">
+      <h2 class="auth-title">Welcome back</h2><p class="auth-sub">Sign in to your tracking dashboard</p>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="login-email" placeholder="you@organisation.org"></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="login-pass" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"></div>
+      <button class="form-submit" id="btn-login-submit">Sign in</button>
+      <div class="form-divider">or</div>
+      <button class="demo-btn" id="btn-login-demo">Continue as demo user</button>
+    </div>
+    <div id="form-register" style="display:none">
+      <h2 class="auth-title">Create account</h2><p class="auth-sub">Start tracking funding opportunities</p>
+      <div class="form-group"><label class="form-label">Full name</label><input class="form-input" type="text" id="reg-name" placeholder="Jean Modeste Toe"></div>
+      <div class="form-group"><label class="form-label">Organisation</label><input class="form-input" type="text" id="reg-org" placeholder="ResoFindev"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="reg-email" placeholder="you@organisation.org"></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" id="reg-pass" placeholder="Min. 8 characters"></div>
+      <button class="form-submit" id="btn-register-submit">Create account</button>
+      <div class="form-divider">or</div>
+      <button class="demo-btn" id="btn-register-demo">Continue as demo user</button>
+    </div>
+  </div></div>
+</div>
+<div class="page" id="app-page">
+  <header class="app-header">
+    <div class="app-logo" id="btn-app-logo"><div class="logo-gem"><svg viewBox="0 0 20 20" style="width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2" stroke-linecap="round"/></svg></div><span class="app-logo-name">FundingTracker</span></div>
+    <nav class="app-nav">
+      <button class="app-nav-btn active" id="nav-dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>My Dashboard</button>
+      <button class="app-nav-btn" id="nav-opportunities"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>Browse Opportunities</button>
+      <button class="app-nav-btn" id="nav-sponsors"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/></svg>Browse Sponsors</button>
+      <button class="app-nav-btn" id="nav-sources" style="display:none"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Sources</button>
+    </nav>
+    <div class="app-header-right">
+      <button class="home-icon-btn" id="btn-app-home"><svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
+      <div class="user-pill"><div class="user-avatar" id="user-avatar">JM</div><span class="user-name" id="user-display">Jean Modeste</span></div>
+      <button class="logout-btn" id="btn-logout">Sign out</button>
+    </div>
+  </header>
+  <div class="view-panel active" id="view-dashboard">
+    <div class="dash-header"><h2 id="dash-greeting">Good morning</h2><p id="dash-sub">Here's what you're tracking</p></div>
+    <div class="dash-stats-row">
+      <div class="dash-stat s-green"><div class="dash-stat-label">Open opportunities</div><div class="dash-stat-value" id="ds-open">\u2014</div><div class="dash-stat-sub">Tracked &amp; active</div></div>
+      <div class="dash-stat s-rust"><div class="dash-stat-label">Closing soon</div><div class="dash-stat-value" id="ds-closing">\u2014</div><div class="dash-stat-sub">Within 30 days</div></div>
+      <div class="dash-stat s-gold"><div class="dash-stat-label">Total value tracked</div><div class="dash-stat-value" id="ds-value">\u2014</div><div class="dash-stat-sub">USD across open calls</div></div>
+    </div>
+    <div id="dash-content"></div>
+  </div>
+  <div class="view-panel" id="view-opportunities">
+    <div class="panel-header"><div><div class="panel-title">Browse Opportunities</div><div class="panel-meta" id="opps-meta">\u2014</div></div></div>
+    <div class="search-row"><div class="search-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Search opportunities\u2026" id="opps-search"></div><select class="filter-select" id="opps-filter"><option value="">All statuses</option><option>Open</option><option>Upcoming</option><option>Closing Soon</option><option>Closed</option></select></div>
+    <div class="opps-grid" id="opps-grid"></div>
+  </div>
+  <div class="view-panel" id="view-sponsors">
+    <div class="panel-header"><div><div class="panel-title">Browse Sponsors</div><div class="panel-meta" id="sponsors-meta">\u2014</div></div></div>
+    <div class="search-row"><div class="search-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Search sponsors\u2026" id="sponsors-search"></div><select class="filter-select" id="sponsors-filter"><option value="">All types</option><option>UN Agency</option><option>Bilateral Donor</option><option>EU Institution</option><option>Foundation</option><option>Development Bank</option><option>NGO</option></select></div>
+    <div class="sponsors-grid" id="sponsors-grid"></div>
+  </div>
+  <div class="view-panel" id="view-sources">
+    <div class="panel-header"><div><div class="panel-title">Sources</div><div class="panel-meta" id="sources-meta">\u2014</div></div><span id="notion-sources-btn"></span></div>
+    <table class="data-table"><thead><tr><th>Name</th><th>Reliability</th><th>Frequency</th><th>URL</th><th>Notes</th></tr></thead><tbody id="sources-body"></tbody></table>
+  </div>
+  <div class="view-panel" id="view-opp-detail"><div id="opp-detail-content"></div></div>
+</div>
+<script>
+(function(){
+var ADMIN_EMAILS=['jm@resofindev.org','admin@resofindev.org'];
+function isAdmin(){return state.user&&ADMIN_EMAILS.indexOf(state.user.email)>-1;}
+var state={user:null,prevView:'opportunities',tracked:{opps:{},sponsors:{}},data:{
+opportunities:[
+{id:'1',title:'EU Emergency Fund for Agricultural Resilience \u2014 Benin 2025',status:'Open',deadline:'2025-08-15',amount:250000,sectors:['Agriculture','Food Security','Gender'],geographies:['Benin','West Africa'],sponsor:'European Union',sponsorId:'1',notionUrl:'https://app.notion.com/p/ccb88cdef4014fedaf8ff2d384bc0869',listingUrl:'https://ec.europa.eu/international-partnerships/funding_en',description:'This fund supports smallholder farmer cooperatives and women rice processors in Benin. The program targets resilience-building in the agricultural value chain, focusing on processing, storage, and market access for climate-vulnerable communities.',eligibility:'NGOs, cooperatives, and CBOs legally registered in Benin or ECOWAS. Women-led organizations receive priority scoring. Minimum 2 years of operational history and prior agricultural development experience required.',howToApply:'Download the application dossier from the EuropeAid portal. Submit completed forms, budget, and organizational documents by the deadline. Shortlisted applicants will be invited for a virtual interview.',contact:'delegation-benin@eeas.europa.eu',maxAward:'$250,000',minAward:'$50,000',duration:'18\u201324 months'},
+{id:'2',title:'UN Women \u2014 Economic Empowerment of Rural Women 2025',status:'Closing Soon',deadline:'2025-07-01',amount:75000,sectors:['Gender','Financial Inclusion'],geographies:['West Africa','Benin'],sponsor:'UN Women',sponsorId:'2',notionUrl:'https://app.notion.com/p/ccb88cdef4014fedaf8ff2d384bc0869',listingUrl:'https://www.unwomen.org/en/how-we-work/funding-opportunities',description:'Grants for NGOs working on savings group digitalization (AVEC/VSLA), women entrepreneurship, and capacity-building in financial inclusion. Priority given to programs that directly benefit rural women with limited access to formal financial services.',eligibility:'CSOs and NGOs registered in West Africa with a proven track record in gender programming. Must demonstrate reach to at least 200 rural women beneficiaries. Co-financing of at least 10% is required.',howToApply:'Submit a concept note (max 5 pages) via the UN Women West Africa office online portal. Approved concept notes will be invited to submit a full proposal.',contact:'registry.waro@unwomen.org',maxAward:'$75,000',minAward:'$25,000',duration:'12 months'},
+{id:'3',title:'AFD Microfinance Innovation Fund 2025',status:'Open',deadline:'2025-10-30',amount:500000,sectors:['Financial Inclusion','Technology','SME Development'],geographies:['Francophone Africa','Benin'],sponsor:'AFD',sponsorId:'3',notionUrl:'https://app.notion.com/p/ccb88cdef4014fedaf8ff2d384bc0869',listingUrl:'https://www.afd.fr/en/ressources/afd-direct-calls-for-proposals',description:'Funding for MFIs and fintech startups developing inclusive digital financial services targeting unbanked populations in Francophone Africa. Emphasis on scalable, technology-enabled models that reduce transaction costs and improve last-mile delivery.',eligibility:'MFIs licensed by BCEAO, fintech startups registered in Francophone Africa, or partnerships between the two. Minimum $100k in annual portfolio under management. Technology solutions must be operational or at advanced pilot stage.',howToApply:'Submit an expression of interest via the AFD Direct platform. Eligible applicants will receive a full RFP within 30 days.',contact:'afd-benin@afd.fr',maxAward:'$500,000',minAward:'$100,000',duration:'24\u201336 months'},
+{id:'4',title:'GEF Small Grants \u2014 Climate Adaptation Benin',status:'Open',deadline:'2025-09-20',amount:50000,sectors:['Climate','Agriculture'],geographies:['Benin'],sponsor:'UNDP / GEF',sponsorId:'4',notionUrl:'https://app.notion.com/p/ccb88cdef4014fedaf8ff2d384bc0869',listingUrl:'https://www.thegef.org/programs/small-grants-programme',description:'Community-based projects for climate adaptation, biodiversity conservation, and sustainable land management in Benin. Projects must demonstrate measurable environmental impact and community ownership. Women leadership is a formal selection criterion.',eligibility:'Community-based organizations, NGOs, and cooperatives registered in Benin. Women-led organizations and those with indigenous community participation receive additional scoring.',howToApply:'Submit a project concept through the UNDP Benin country office or the GEF SGP national coordinator. Concept notes are reviewed quarterly.',contact:'sgp.benin@undp.org',maxAward:'$50,000',minAward:'$5,000',duration:'12\u201318 months'}
+],
+sponsors:[
+{id:'1',name:'European Union',type:'EU Institution',focusAreas:['Agriculture','Gender','Climate','Financial Inclusion'],geographies:['West Africa','Francophone Africa','Benin'],website:'https://ec.europa.eu/international-partnerships'},
+{id:'2',name:'UN Women',type:'UN Agency',focusAreas:['Gender','Financial Inclusion','Governance'],geographies:['West Africa','Global','Benin'],website:'https://www.unwomen.org'},
+{id:'3',name:'Agence Fran\u00e7aise de D\u00e9veloppement (AFD)',type:'Bilateral Donor',focusAreas:['Financial Inclusion','Agriculture','Climate','Technology'],geographies:['Benin','West Africa','Francophone Africa'],website:'https://www.afd.fr'},
+{id:'4',name:'UNDP / GEF',type:'UN Agency',focusAreas:['Climate','Agriculture','Governance'],geographies:['Benin','West Africa'],website:'https://www.thegef.org'},
+{id:'5',name:'USAID',type:'Bilateral Donor',focusAreas:['Agriculture','Financial Inclusion','Technology'],geographies:['West Africa','Global'],website:'https://www.usaid.gov'}
+],
+sources:[
+{id:'1',name:'EuropeAid Portal',reliability:'High',freq:'Weekly',url:'https://ec.europa.eu/international-partnerships/funding_en',notes:''},
+{id:'2',name:'UN Women Grants',reliability:'High',freq:'Monthly',url:'https://www.unwomen.org/en/how-we-work/funding-opportunities',notes:''},
+{id:'3',name:'ResoFindev Crawler',reliability:'High',freq:'Daily',url:'https://resofindev.org',notes:'Automated scraper for Benin-eligible calls'},
+{id:'4',name:'GEF SGP Portal',reliability:'High',freq:'Monthly',url:'https://www.thegef.org/programs/small-grants-programme',notes:''},
+{id:'5',name:'Grants.gov',reliability:'High',freq:'Daily',url:'https://www.grants.gov',notes:''}
+]}};
+function el(id){return document.getElementById(id);}
+function showToast(msg,type){var t=el('toast');t.textContent=msg;t.className='toast show'+(type?' '+type:'');setTimeout(function(){t.className='toast';},2800);}
+function showPage(id,tab){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});el(id).classList.add('active');if(tab)switchTab(tab);}
+function switchTab(tab){el('tab-login').classList.toggle('active',tab==='login');el('tab-register').classList.toggle('active',tab==='register');el('form-login').style.display=tab==='login'?'':'none';el('form-register').style.display=tab==='register'?'':'none';el('auth-error').classList.remove('show');}
+function showErr(msg){var e=el('auth-error');e.textContent=msg;e.classList.add('show');}
+function switchView(v){document.querySelectorAll('.view-panel').forEach(function(p){p.classList.remove('active');});document.querySelectorAll('.app-nav-btn').forEach(function(b){b.classList.remove('active');});el('view-'+v).classList.add('active');var nb=el('nav-'+v);if(nb)nb.classList.add('active');}
+function handleLogin(){var email=el('login-email').value.trim(),pass=el('login-pass').value;if(!email||!pass)return showErr('Please enter your email and password.');if(email.indexOf('@')===-1)return showErr('Please enter a valid email.');var name=email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});enterApp({name:name,email:email,org:'ResoFindev'});}
+function handleRegister(){var name=el('reg-name').value.trim(),org=el('reg-org').value.trim(),email=el('reg-email').value.trim(),pass=el('reg-pass').value;if(!name||!email||!pass)return showErr('Please fill in all required fields.');if(pass.length<8)return showErr('Password must be at least 8 characters.');enterApp({name:name,email:email,org:org||'Independent'});}
+function demoLogin(){state.tracked.opps={'2':true,'3':true};state.tracked.sponsors={'1':true,'2':true};enterApp({name:'Demo User',email:'demo@fundingtracker.org',org:'ResoFindev'});}
+function enterApp(user){state.user=user;var ini=user.name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();el('user-avatar').textContent=ini;el('user-display').textContent=user.name.split(' ')[0];var hr=new Date().getHours();el('dash-greeting').textContent=(hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+', '+user.name.split(' ')[0];var srcNav=el('nav-sources');if(srcNav)srcNav.style.display=isAdmin()?'flex':'none';showPage('app-page');switchView('dashboard');renderDashboard();renderOpps();renderSponsors();if(isAdmin())renderSources();}
+function logout(){state.user=null;state.tracked={opps:{},sponsors:{}};var sn=el('nav-sources');if(sn)sn.style.display='none';showPage('home-page');showToast('Signed out');}
+function trackOpp(id){state.tracked.opps[id]=true;var o=state.data.opportunities.find(function(x){return x.id===id;});showToast('Tracking: '+o.title.substring(0,40)+'\u2026','success');renderDashboard();renderOpps();}
+function untrackOpp(id){delete state.tracked.opps[id];showToast('Removed from tracking','untrack');renderDashboard();renderOpps();}
+function trackSponsor(id){state.tracked.sponsors[id]=true;var s=state.data.sponsors.find(function(x){return x.id===id;});showToast('Following '+s.name,'success');renderDashboard();renderSponsors();}
+function untrackSponsor(id){delete state.tracked.sponsors[id];var s=state.data.sponsors.find(function(x){return x.id===id;});showToast('Unfollowed '+s.name,'untrack');renderDashboard();renderSponsors();}
+function sBadge(s){var m={'Open':'badge-green','Closing Soon':'badge-red','Upcoming':'badge-blue','Closed':'badge-gray'};return '<span class="badge '+(m[s]||'badge-gray')+'">'+(s||'\u2014')+'</span>';}
+function rBadge(r){var m={'High':'badge-green','Medium':'badge-gold','Low':'badge-red','Unverified':'badge-gray'};return '<span class="badge '+(m[r]||'badge-gray')+'">'+(r||'\u2014')+'</span>';}
+function tags(arr,cls){if(!arr||!arr.length)return '';cls=cls||'tag-moss';return '<div class="tag-list">'+arr.slice(0,3).map(function(t){return '<span class="tag '+cls+'">'+t+'</span>';}).join('')+(arr.length>3?'<span class="tag tag-blue">+'+(arr.length-3)+'</span>':'')+'</div>';}
+function fAmt(a){if(!a)return '\u2014';if(a>=1000000)return '$'+(a/1e6).toFixed(1)+'M';if(a>=1000)return '$'+(a/1000).toFixed(0)+'k';return '$'+a;}
+function fDate(d){if(!d)return '\u2014';try{var dt=new Date(d),diff=Math.ceil((dt-new Date())/86400000),lbl=dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});if(diff<0)return '<span style="color:var(--slate)">'+lbl+'</span>';if(diff<=30)return '<span style="color:var(--rust);font-weight:600">\u26A0 '+diff+'d left</span>';return lbl;}catch(e){return d;}}
+function initials(name){return name.split(' ').map(function(w){return w[0];}).join('').substring(0,2).toUpperCase();}
+function statusClass(s){return 's-'+(s||'').replace(/ /g,'-');}
+function notionBtn(url,label){if(!isAdmin()||!url)return '';return '<a href="'+url+'" target="_blank" style="display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:1px solid var(--border);border-radius:7px;font-size:12px;font-weight:500;color:var(--slate);text-decoration:none;background:#fff;white-space:nowrap"><svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'+(label||'Open in Notion')+'</a>';}
+function listingBtn(url,label,full){if(!url)return '';var s=full?'display:flex;align-items:center;justify-content:center;gap:5px;padding:9px;':'display:inline-flex;align-items:center;gap:5px;padding:7px 14px;';return '<a href="'+url+'" target="_blank" style="'+s+'border:1.5px solid var(--moss-mid);border-radius:7px;font-size:'+(full?'13':'12')+'px;font-weight:500;color:var(--moss);text-decoration:none;background:var(--moss-light);white-space:nowrap;font-family:Outfit,sans-serif"><svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'+(label||'View original listing')+'</a>';}
+function renderDashboard(){
+  var tO=state.data.opportunities.filter(function(o){return state.tracked.opps[o.id];});
+  var tS=state.data.sponsors.filter(function(s){return state.tracked.sponsors[s.id];});
+  var cnt=el('dash-content'),total=tO.length+tS.length;
+  var openN=tO.filter(function(o){return o.status==='Open';}).length;
+  var closeN=tO.filter(function(o){if(o.status==='Closing Soon')return true;if(!o.deadline)return false;var d=Math.ceil((new Date(o.deadline)-new Date())/86400000);return d>=0&&d<=30;}).length;
+  var val=tO.filter(function(o){return o.status==='Open';}).reduce(function(s,o){return s+(Number(o.amount)||0);},0);
+  el('ds-open').textContent=tO.length?openN:'\u2014';
+  el('ds-closing').textContent=tO.length?closeN:'\u2014';
+  el('ds-value').textContent=tO.length?fAmt(val):'\u2014';
+  el('dash-sub').textContent=total===0?'Start by browsing opportunities and sponsors to track':'Tracking '+tO.length+' opportunit'+(tO.length===1?'y':'ies')+' \xB7 Following '+tS.length+' sponsor'+(tS.length===1?'':'s');
+  if(total===0){cnt.innerHTML='<div class="dash-empty"><div class="dash-empty-icon">\uD83D\uDCCB</div><h3>Nothing tracked yet</h3><p>Browse opportunities and sponsors, then click Track or Follow to add them to your personal dashboard.</p><div class="dash-empty-actions"><button id="dash-go-opps" class="cta-primary" style="font-size:13px;padding:9px 18px">Browse opportunities</button><button id="dash-go-sponsors" style="font-size:13px;padding:9px 18px;background:transparent;color:var(--moss);border:1.5px solid var(--moss-mid);border-radius:8px;font-family:Outfit,sans-serif;cursor:pointer;font-weight:500">Browse sponsors</button></div></div>';var goO=el('dash-go-opps'),goS=el('dash-go-sponsors');if(goO)goO.addEventListener('click',function(){switchView('opportunities');});if(goS)goS.addEventListener('click',function(){switchView('sponsors');});return;}
+  var lH='',rH='';
+  if(tO.length>0){var sorted=tO.slice().sort(function(a,b){var da=a.deadline?new Date(a.deadline):new Date('2099-01-01');var db=b.deadline?new Date(b.deadline):new Date('2099-01-01');return da-db;});lH+='<div class="dash-section"><div class="dash-section-head"><span class="dash-section-title">Tracked opportunities</span><span class="dash-section-count">'+tO.length+'</span></div><div class="tracked-opps-grid">';sorted.forEach(function(o){var diff=o.deadline?Math.ceil((new Date(o.deadline)-new Date())/86400000):null;var urgent=diff!==null&&diff<=30&&diff>=0;var dStr=urgent?'<span style="color:var(--rust);font-weight:600">\u26A0 '+diff+'d left</span>':(o.deadline?new Date(o.deadline).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'\u2014');lH+='<div class="tracked-opp-card '+statusClass(o.status)+'" style="'+(urgent?'border-color:#fca5a5;':'')+'"><div class="toc-body"><div class="toc-title" data-detail-id="'+o.id+'">'+o.title+'</div><div class="toc-meta"><span class="toc-meta-item">'+sBadge(o.status)+'</span><span class="toc-meta-item">'+dStr+'</span><span class="toc-meta-item" style="font-weight:500;color:var(--ink)">'+fAmt(o.amount)+'</span><span class="toc-meta-item">'+o.sponsor+'</span></div></div><div class="toc-actions"><button style="font-size:11px;color:var(--moss);background:#fff;border:1px solid var(--border);border-radius:5px;padding:3px 8px;cursor:pointer;font-family:Outfit,sans-serif;font-weight:500" data-detail-id="'+o.id+'">View details</button><button class="untrack-btn" data-id="'+o.id+'" data-type="opp"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>Remove</button></div></div>';});lH+='</div></div>';}
+  var untracked=state.data.opportunities.filter(function(o){return !state.tracked.opps[o.id];});
+  if(untracked.length>0&&tO.length>0){lH+='<div class="dash-section"><div class="dash-section-head"><span class="dash-section-title" style="font-size:14px;color:var(--slate)">You might also track</span><button id="dash-browse-more" class="see-more-btn">Browse all \u2192</button></div><div class="opps-grid">';untracked.slice(0,2).forEach(function(o){lH+=renderOppCard(o);});lH+='</div></div>';}
+  if(tS.length>0){rH+='<div class="dash-section"><div class="dash-section-head"><span class="dash-section-title">Followed sponsors</span><span class="dash-section-count">'+tS.length+'</span></div><div class="tracked-sponsors-grid">';tS.forEach(function(s){rH+='<div class="tracked-sponsor-chip"><div class="sponsor-avatar">'+initials(s.name)+'</div><div class="sponsor-chip-body"><div class="sponsor-chip-name">'+s.name+'</div><div class="sponsor-chip-type">'+s.type+'</div></div><button class="untrack-btn" data-id="'+s.id+'" data-type="sponsor" style="padding:3px 6px"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>';});rH+='</div></div>';}
+  else if(tO.length>0){rH+='<div class="dash-section"><div class="dash-section-head"><span class="dash-section-title">Followed sponsors</span></div><div style="text-align:center;padding:28px 16px;border:1px dashed var(--border);border-radius:var(--r);color:var(--slate);font-size:12px;line-height:1.6">No sponsors followed yet.<br><button id="dash-follow-sponsor" style="color:var(--moss);background:none;border:none;cursor:pointer;font-size:12px;font-family:Outfit,sans-serif;font-weight:500;margin-top:6px">Browse sponsors \u2192</button></div></div>';}
+  var useCols=(tO.length>0||untracked.length>0)&&tS.length>0;
+  cnt.innerHTML=useCols?'<div class="dash-cols"><div>'+lH+'</div><div>'+rH+'</div></div>':lH+rH;
+  cnt.querySelectorAll('.untrack-btn').forEach(function(btn){btn.addEventListener('click',function(){var id=btn.getAttribute('data-id'),type=btn.getAttribute('data-type');if(type==='opp')untrackOpp(id);else untrackSponsor(id);});});
+  cnt.querySelectorAll('.track-btn').forEach(function(btn){btn.addEventListener('click',function(){var id=btn.getAttribute('data-id'),type=btn.getAttribute('data-type');if(type==='opp'){if(state.tracked.opps[id])untrackOpp(id);else trackOpp(id);}else{if(state.tracked.sponsors[id])untrackSponsor(id);else trackSponsor(id);}});});
+  cnt.querySelectorAll('[data-detail-id]').forEach(function(btn){btn.addEventListener('click',function(){openOppDetail(btn.getAttribute('data-detail-id'));});});
+  var bm=el('dash-browse-more');if(bm)bm.addEventListener('click',function(){switchView('opportunities');});
+  var bf=el('dash-follow-sponsor');if(bf)bf.addEventListener('click',function(){switchView('sponsors');});
+}
+function openOppDetail(id){
+  state.prevView=document.querySelector('.view-panel.active')?document.querySelector('.view-panel.active').id.replace('view-',''):'opportunities';
+  var o=state.data.opportunities.find(function(x){return x.id===id;});if(!o)return;
+  var isTracked=!!state.tracked.opps[o.id];
+  var diff=o.deadline?Math.ceil((new Date(o.deadline)-new Date())/86400000):null;
+  var urgent=diff!==null&&diff>=0&&diff<=30;
+  var dlbl=o.deadline?new Date(o.deadline).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Not specified';
+  var sp=state.data.sponsors.find(function(s){return s.id===o.sponsorId;});
+  var html='<button class="detail-back" id="detail-back-btn"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Back</button>'+
+  '<div class="detail-hero '+statusClass(o.status)+'">'+
+    '<div class="detail-header-row"><h1 class="detail-title">'+o.title+'</h1>'+
+    '<div class="detail-actions">'+listingBtn(o.listingUrl,'View original listing',false)+notionBtn(o.notionUrl,'Open in Notion')+
+    '<button class="track-btn'+(isTracked?' tracked':'')+'" id="detail-track-btn" data-id="'+o.id+'" data-type="opp"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'+(isTracked?'Tracking':'Track')+'</button></div></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">'+sBadge(o.status)+(urgent?'<span class="badge badge-red">\u26A0 '+diff+'d left</span>':'')+o.sectors.map(function(t){return '<span class="tag tag-moss">'+t+'</span>';}).join('')+o.geographies.map(function(t){return '<span class="tag tag-blue">'+t+'</span>';}).join('')+'</div>'+
+    '<div class="detail-grid">'+
+      '<div class="detail-field"><div class="detail-field-label">Deadline</div><div class="detail-field-value" style="'+(urgent?'color:var(--rust)':'')+'">'+dlbl+'</div></div>'+
+      '<div class="detail-field"><div class="detail-field-label">Maximum award</div><div class="detail-field-value" style="color:var(--moss)">'+fAmt(o.amount)+'</div></div>'+
+      '<div class="detail-field"><div class="detail-field-label">Grant range</div><div class="detail-field-value">'+(o.minAward||'\u2014')+' \u2013 '+(o.maxAward||'\u2014')+'</div></div>'+
+      '<div class="detail-field"><div class="detail-field-label">Duration</div><div class="detail-field-value">'+(o.duration||'\u2014')+'</div></div>'+
+      '<div class="detail-field"><div class="detail-field-label">Sponsor</div><div class="detail-field-value">'+o.sponsor+'</div></div>'+
+      '<div class="detail-field"><div class="detail-field-label">Contact</div><div class="detail-field-value" style="font-size:12px">'+(o.contact?'<a href="mailto:'+o.contact+'" style="color:var(--moss);text-decoration:none">'+o.contact+'</a>':'\u2014')+'</div></div>'+
+    '</div></div>'+
+  '<div class="detail-body"><div>'+
+    '<div class="detail-card"><div class="detail-card-title">About this opportunity</div><p class="detail-desc">'+(o.description||'No description available.')+'</p></div>'+
+    '<div class="detail-card"><div class="detail-card-title">Eligibility</div><p class="detail-desc">'+(o.eligibility||'Contact the sponsor for eligibility details.')+'</p></div>'+
+    '<div class="detail-card"><div class="detail-card-title">How to apply</div><p class="detail-desc">'+(o.howToApply||'Visit the sponsor website for application instructions.')+'</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'+
+        (o.listingUrl?'<a href="'+o.listingUrl+'" target="_blank" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:var(--moss);color:#fff;text-decoration:none;border-radius:8px;font-size:13px;font-weight:500"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Go to application page</a>':'')+
+        (o.contact?'<a href="mailto:'+o.contact+'" style="display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:#fff;color:var(--moss);border:1.5px solid var(--moss-mid);text-decoration:none;border-radius:8px;font-size:13px;font-weight:500"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Contact sponsor</a>':'')+
+      '</div></div>'+
+  '</div><div>'+
+    (sp?'<div class="detail-card"><div class="detail-card-title">Sponsor</div><div class="detail-sponsor-block"><div class="detail-sponsor-avatar">'+initials(sp.name)+'</div><div style="flex:1;min-width:0"><div style="font-weight:500;font-size:14px;margin-bottom:2px">'+sp.name+'</div><div style="font-size:11px;color:var(--slate)">'+sp.type+'</div>'+(sp.website?'<a href="'+sp.website+'" target="_blank" style="font-size:11px;color:var(--moss);text-decoration:none;margin-top:3px;display:block">'+new URL(sp.website).hostname+' \u2197</a>':'')+'</div></div><div style="margin-top:12px"><div style="font-size:11px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Focus areas</div><div class="tag-list">'+sp.focusAreas.map(function(t){return '<span class="tag tag-moss">'+t+'</span>';}).join('')+'</div></div></div>':'')+
+    '<div class="detail-card"><div class="detail-card-title">Quick actions</div><div style="display:flex;flex-direction:column;gap:8px">'+
+      '<button id="detail-track-btn2" class="track-btn'+(isTracked?' tracked':'')+'" data-id="'+o.id+'" style="width:100%;justify-content:center;padding:9px"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'+(isTracked?'Tracking this opportunity':'Track this opportunity')+'</button>'+
+      listingBtn(o.listingUrl,'View original listing',true)+
+      (isAdmin()&&o.notionUrl?'<a href="'+o.notionUrl+'" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:5px;padding:9px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-weight:500;color:var(--slate);text-decoration:none;background:#fff"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Open in Notion</a>':'')+
+    '</div></div>'+
+  '</div></div>';
+  el('opp-detail-content').innerHTML=html;switchView('opp-detail');
+  var backBtn=el('detail-back-btn');if(backBtn)backBtn.addEventListener('click',function(){switchView(state.prevView||'opportunities');});
+  ['detail-track-btn','detail-track-btn2'].forEach(function(btnId){var btn=el(btnId);if(!btn)return;btn.addEventListener('click',function(){if(state.tracked.opps[o.id]){untrackOpp(o.id);btn.className='track-btn';btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Track this opportunity';}else{trackOpp(o.id);btn.className='track-btn tracked';btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Tracking this opportunity';}});});
+}
+function renderOppCard(o){var isTracked=!!state.tracked.opps[o.id];var diff=o.deadline?Math.ceil((new Date(o.deadline)-new Date())/86400000):null;return '<div class="opp-card '+statusClass(o.status)+'"><div class="opp-card-top"><div class="opp-card-title" data-detail-id="'+o.id+'">'+o.title+'</div>'+sBadge(o.status)+'</div><div class="opp-card-meta">'+(o.deadline?'<span class="opp-meta-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>'+(diff!==null&&diff>=0&&diff<=30?'<span style="color:var(--rust);font-weight:600">'+diff+'d left</span>':new Date(o.deadline).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))+'</span>':'')+'<span class="opp-meta-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5A2.5 2.5 0 0 1 12 8a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1-2.5-1.5"/></svg>'+fAmt(o.amount)+'</span></div>'+(o.sectors.length?tags(o.sectors,'tag-moss')+'<br>':'')+'<div class="opp-card-footer"><span class="opp-sponsor-label"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:var(--slate);fill:none;stroke-width:2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/></svg>'+o.sponsor+'</span><div style="display:flex;gap:6px;align-items:center"><button style="font-size:11px;color:var(--moss);background:none;border:1px solid var(--border);border-radius:5px;padding:4px 9px;cursor:pointer;font-family:Outfit,sans-serif;font-weight:500" data-detail-id="'+o.id+'">View details</button><button class="track-btn'+(isTracked?' tracked':'')+'" data-id="'+o.id+'" data-type="opp"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'+(isTracked?'Tracking':'Track')+'</button></div></div></div>';}
+function renderOpps(f,sf){var d=state.data.opportunities;if(f)d=d.filter(function(x){return JSON.stringify(x).toLowerCase().indexOf(f.toLowerCase())>-1;});if(sf)d=d.filter(function(x){return x.status===sf;});el('opps-meta').textContent=d.length+' opportunit'+(d.length===1?'y':'ies');var grid=el('opps-grid');if(!d.length){grid.innerHTML='<div class="empty-state">No opportunities match your search</div>';return;}grid.innerHTML=d.map(renderOppCard).join('');grid.querySelectorAll('.track-btn').forEach(function(btn){btn.addEventListener('click',function(){var id=btn.getAttribute('data-id');if(state.tracked.opps[id])untrackOpp(id);else trackOpp(id);});});grid.querySelectorAll('[data-detail-id]').forEach(function(btn){btn.addEventListener('click',function(){openOppDetail(btn.getAttribute('data-detail-id'));});});}
+function renderSponsors(f,tf){var d=state.data.sponsors;if(f)d=d.filter(function(x){return JSON.stringify(x).toLowerCase().indexOf(f.toLowerCase())>-1;});if(tf)d=d.filter(function(x){return x.type===tf;});el('sponsors-meta').textContent=d.length+' sponsor'+(d.length===1?'':'s');var grid=el('sponsors-grid');if(!d.length){grid.innerHTML='<div class="empty-state">No sponsors match your search</div>';return;}grid.innerHTML=d.map(function(s){var isF=!!state.tracked.sponsors[s.id];return '<div class="sponsor-card"><div class="sponsor-card-top"><div class="sponsor-avatar-lg">'+initials(s.name)+'</div><div><div class="sponsor-card-name">'+s.name+'</div><div class="sponsor-card-type">'+s.type+'</div></div></div><div class="sponsor-card-tags">'+s.focusAreas.slice(0,4).map(function(t){return '<span class="tag tag-moss">'+t+'</span>';}).join('')+'</div><div class="sponsor-card-footer">'+(s.website?'<a href="'+s.website+'" target="_blank" class="sponsor-site">'+new URL(s.website).hostname+'</a>':'<span></span>')+'<button class="track-btn'+(isF?' tracked':'')+'" data-id="'+s.id+'" data-type="sponsor"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'+(isF?'Following':'Follow')+'</button></div></div>';}).join('');grid.querySelectorAll('.track-btn').forEach(function(btn){btn.addEventListener('click',function(){var id=btn.getAttribute('data-id');if(state.tracked.sponsors[id])untrackSponsor(id);else trackSponsor(id);});});}
+function renderSources(){if(!isAdmin()){el('sources-body').innerHTML='<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--slate)">Access restricted \u2014 admins only.</td></tr>';return;}var d=state.data.sources;el('sources-meta').textContent=d.length+' sources';el('notion-sources-btn').innerHTML=notionBtn('https://app.notion.com/p/89da7a0318304436ab7ab3c57c6b2271','Open in Notion');el('sources-body').innerHTML=d.map(function(s){return '<tr><td style="font-weight:500">'+s.name+'</td><td>'+rBadge(s.reliability)+'</td><td><span class="badge badge-blue">'+s.freq+'</span></td><td>'+(s.url?'<a href="'+s.url+'" target="_blank" style="color:var(--moss);font-size:12px;text-decoration:none">'+s.url.replace(/https?:\/\//,'').split('/')[0]+'</a>':'\u2014')+'</td><td style="font-size:12px;color:var(--slate)">'+(s.notes||'\u2014')+'</td></tr>';}).join('');}
+function on(id,fn){var e=el(id);if(e)e.addEventListener('click',fn);}
+on('btn-logo-home',function(){showPage('home-page');});on('btn-signin',function(){showPage('auth-page','login');});on('btn-getstarted',function(){showPage('auth-page','register');});on('btn-hero-getstarted',function(){showPage('auth-page','register');});on('btn-hero-demo',function(){demoLogin();});on('btn-auth-home',function(){showPage('home-page');});on('tab-login',function(){switchTab('login');});on('tab-register',function(){switchTab('register');});on('btn-login-submit',function(){handleLogin();});on('btn-login-demo',function(){demoLogin();});on('btn-register-submit',function(){handleRegister();});on('btn-register-demo',function(){demoLogin();});on('btn-app-logo',function(){showPage('home-page');});on('btn-app-home',function(){showPage('home-page');});on('btn-logout',function(){logout();});on('nav-dashboard',function(){switchView('dashboard');});on('nav-opportunities',function(){switchView('opportunities');});on('nav-sponsors',function(){switchView('sponsors');});on('nav-sources',function(){if(isAdmin())switchView('sources');});
+var os=el('opps-search'),of=el('opps-filter');if(os)os.addEventListener('input',function(){renderOpps(os.value,of.value);});if(of)of.addEventListener('change',function(){renderOpps(os.value,of.value);});
+var ss=el('sponsors-search'),sf=el('sponsors-filter');if(ss)ss.addEventListener('input',function(){renderSponsors(ss.value,sf.value);});if(sf)sf.addEventListener('change',function(){renderSponsors(ss.value,sf.value);});
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!el('auth-page').classList.contains('active'))return;if(el('form-login').style.display!=='none')handleLogin();else handleRegister();});
+})();
+<\/script>
+</body>
+</html>`;
+
+function downloadFile(){
+  var blob=new Blob([HTML],{type:'text/html'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='index.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  document.getElementById('status').style.display='block';
+}
+
+function copyFile(){
+  navigator.clipboard.writeText(HTML).then(function(){
+    var btn=document.getElementById('copy-btn');
+    btn.innerHTML='<i class="ti ti-check" aria-hidden="true"></i> Copied!';
+    document.getElementById('status').style.display='block';
+    setTimeout(function(){btn.innerHTML='<i class="ti ti-copy" aria-hidden="true"></i> Copy to clipboard';},2000);
+  });
+}
+</script>
